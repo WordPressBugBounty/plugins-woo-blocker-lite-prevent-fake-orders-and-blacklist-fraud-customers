@@ -286,25 +286,22 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers {
                     3
                 );
             } elseif ( '1' === $wcbfc_recaptcha_status && 'wcblu_v3_keys' === $wcbfc_recaptcha_version && !empty( $wcblu_v3_keys_value ) && !empty( $wcblu_v3_secret_keys_value ) ) {
-                if ( has_block( 'woocommerce/checkout', $checkout_page_content ) ) {
-                    // Blocks/Store API path (official WooCommerce protection integration pattern).
-                    $this->loader->add_filter(
-                        'rest_authentication_errors',
-                        $plugin_public,
-                        'wcbfc_validate_v3_recaptcha_blocks',
-                        20
-                    );
-                } else {
-                    // Classic shortcode checkout path.
-                    $this->loader->add_action( 'woocommerce_review_order_before_submit', $plugin_public, 'wcbfc_recptcha_v3_request' );
-                    $this->loader->add_action(
-                        'woocommerce_after_checkout_validation',
-                        $plugin_public,
-                        'wcbfc_validate_v3_recaptcha',
-                        10,
-                        3
-                    );
-                }
+                // Register both Blocks/Store API and Classic checkout hooks since they do not overlap.
+                $this->loader->add_action(
+                    'woocommerce_store_api_checkout_update_order_from_request',
+                    $plugin_public,
+                    'wcbfc_validate_v3_recaptcha_blocks',
+                    5,
+                    2
+                );
+                $this->loader->add_action( 'woocommerce_review_order_before_submit', $plugin_public, 'wcbfc_recptcha_v3_request' );
+                $this->loader->add_action(
+                    'woocommerce_after_checkout_validation',
+                    $plugin_public,
+                    'wcbfc_validate_v3_recaptcha',
+                    10,
+                    3
+                );
             }
         }
         if ( class_exists( 'Easy_Digital_Downloads' ) ) {

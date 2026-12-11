@@ -4,7 +4,7 @@ Plugin URI: https://www.thedotstore.com/
 Author: theDotstore
 Author URI: https://www.thedotstore.com/
 Contributors: dots
-Stable tag: 2.3.6
+Stable tag: 2.3.7
 Tags: Fraud Prevention, WooCommerce Anti-Fraud, Blacklist customers, Blacklist fraud customers, Prevent fake orders
 Requires at least: 5.3.0
 Tested up to: 7.1.2
@@ -212,6 +212,9 @@ For users planning to migrate their WooCommerce store, the plugin facilitates im
 Automatic updates should work great for you.  As always, though, we recommend backing up your site prior to making any updates just to be sure nothing goes wrong.
 
 == Changelog ==
+= 2.3.7 =
+* [Bug Fix] Security: Fixed multiple security issues related to IP blacklist protection and reCAPTCHA validation in classic and block checkout. Thanks to Dynamis for responsibly reporting these issues.
+
 = 2.3.6 =
 * [Bug Fix] Minor bug fixes
 * [Enhancement] Updated the reCAPTCHA version preview UI

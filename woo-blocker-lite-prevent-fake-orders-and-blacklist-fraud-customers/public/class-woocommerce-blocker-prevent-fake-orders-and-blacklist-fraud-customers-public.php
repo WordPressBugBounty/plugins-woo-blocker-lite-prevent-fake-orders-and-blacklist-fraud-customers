@@ -271,21 +271,8 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
                     $flagForEnterUserToBannedList = 1;
                 }
             }
-            // validate IP (Test if it is a shared client)
-            $http_client_ip = filter_input( INPUT_SERVER, 'HTTP_CLIENT_IP', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_x_forwarded_for = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $remote_addr = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_client_ip = filter_var( $http_client_ip, FILTER_VALIDATE_IP );
-            $http_x_forwarded_for = filter_var( $http_x_forwarded_for, FILTER_VALIDATE_IP );
-            $remote_addr = filter_var( $remote_addr, FILTER_VALIDATE_IP );
-            if ( !empty( $http_client_ip ) ) {
-                $ip = $http_client_ip;
-                //Is it a proxy address
-            } elseif ( !empty( $http_x_forwarded_for ) ) {
-                $ip = $http_x_forwarded_for;
-            } else {
-                $ip = $remote_addr;
-            }
+            // Validate IP using REMOTE_ADDR (or configured trusted proxy headers).
+            $ip = $this->get_client_ip();
             $errorIp = $this->verify_ip( $ip );
             if ( $errorIp ) {
                 wc_add_notice( $errorIp, 'error' );
@@ -368,21 +355,8 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
                         $flagForEnterUserToBannedList = 1;
                     }
                 }
-                //Test if it is a shared client
-                $http_client_ip = filter_input( INPUT_SERVER, 'HTTP_CLIENT_IP', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-                $http_x_forwarded_for = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-                $remote_addr = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-                $http_client_ip = filter_var( $http_client_ip, FILTER_VALIDATE_IP );
-                $http_x_forwarded_for = filter_var( $http_x_forwarded_for, FILTER_VALIDATE_IP );
-                $remote_addr = filter_var( $remote_addr, FILTER_VALIDATE_IP );
-                if ( !empty( $http_client_ip ) ) {
-                    $ip = $http_client_ip;
-                    //Is it a proxy address
-                } elseif ( !empty( $http_x_forwarded_for ) ) {
-                    $ip = $http_x_forwarded_for;
-                } else {
-                    $ip = $remote_addr;
-                }
+                // Validate IP using REMOTE_ADDR (or configured trusted proxy headers).
+                $ip = $this->get_client_ip();
                 $errorIp = $this->verify_ip( $ip );
                 if ( $errorIp ) {
                     wc_add_notice( $errorIp, 'error' );
@@ -540,21 +514,8 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
                     $flagForEnterUserToBannedList = 1;
                 }
             }
-            // validate IP (Test if it is a shared client)
-            $http_client_ip = filter_input( INPUT_SERVER, 'HTTP_CLIENT_IP', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_x_forwarded_for = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $remote_addr = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_client_ip = filter_var( $http_client_ip, FILTER_VALIDATE_IP );
-            $http_x_forwarded_for = filter_var( $http_x_forwarded_for, FILTER_VALIDATE_IP );
-            $remote_addr = filter_var( $remote_addr, FILTER_VALIDATE_IP );
-            if ( !empty( $http_client_ip ) ) {
-                $ip = $http_client_ip;
-                //Is it a proxy address
-            } elseif ( !empty( $http_x_forwarded_for ) ) {
-                $ip = $http_x_forwarded_for;
-            } else {
-                $ip = $remote_addr;
-            }
+            // Validate IP using REMOTE_ADDR (or configured trusted proxy headers).
+            $ip = $this->get_client_ip();
             $errorIp = $this->verify_ip( $ip, true );
             if ( $errorIp && function_exists( 'edd_set_error' ) ) {
                 edd_set_error( 'Blocked_user_browser', $errorIp );
@@ -588,21 +549,8 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
                         $flagForEnterUserToBannedList = 1;
                     }
                 }
-                //Test if it is a shared client
-                $http_client_ip = filter_input( INPUT_SERVER, 'HTTP_CLIENT_IP', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-                $http_x_forwarded_for = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-                $remote_addr = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-                $http_client_ip = filter_var( $http_client_ip, FILTER_VALIDATE_IP );
-                $http_x_forwarded_for = filter_var( $http_x_forwarded_for, FILTER_VALIDATE_IP );
-                $remote_addr = filter_var( $remote_addr, FILTER_VALIDATE_IP );
-                if ( !empty( $http_client_ip ) ) {
-                    $ip = $http_client_ip;
-                    //Is it a proxy address
-                } elseif ( !empty( $http_x_forwarded_for ) ) {
-                    $ip = $http_x_forwarded_for;
-                } else {
-                    $ip = $remote_addr;
-                }
+                // Validate IP using REMOTE_ADDR (or configured trusted proxy headers).
+                $ip = $this->get_client_ip();
                 $errorIp = $this->verify_ip( $ip, true );
                 if ( $errorIp && function_exists( 'edd_set_error' ) ) {
                     edd_set_error( 'Blocked_IP', $errorIp );
@@ -1012,6 +960,9 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
      * Function to return verify ip address
      */
     private function verify_ip( $ip, $force_check = false ) {
+        if ( empty( $ip ) ) {
+            return '';
+        }
         if ( !$force_check && function_exists( 'wcbfc_is_ip_blacklist_enabled' ) && !wcbfc_is_ip_blacklist_enabled() ) {
             return '';
         }
@@ -1183,21 +1134,8 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
         $getregistertype = ( !empty( $getpluginoptionarray['wcblu_register_type'] ) ? $getpluginoptionarray['wcblu_register_type'] : '' );
         if ( isset( $getregistertype ) && !empty( $getregistertype ) && '1' === $getregistertype ) {
             $flagForEnterUserToBannedList = 0;
-            //Test if it is a shared client
-            $http_client_ip = filter_input( INPUT_SERVER, 'HTTP_CLIENT_IP', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_x_forwarded_for = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $remote_addr = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_client_ip = filter_var( $http_client_ip, FILTER_VALIDATE_IP );
-            $http_x_forwarded_for = filter_var( $http_x_forwarded_for, FILTER_VALIDATE_IP );
-            $remote_addr = filter_var( $remote_addr, FILTER_VALIDATE_IP );
-            if ( !empty( $http_client_ip ) ) {
-                $ip = $http_client_ip;
-                //Is it a proxy address
-            } elseif ( !empty( $http_x_forwarded_for ) ) {
-                $ip = $http_x_forwarded_for;
-            } else {
-                $ip = $remote_addr;
-            }
+            // Validate IP using REMOTE_ADDR (or configured trusted proxy headers).
+            $ip = $this->get_client_ip();
             $errorIp = $this->verify_ip_register( $ip );
             if ( $errorIp ) {
                 $validation_error_msg = ( empty( $getpluginoptionarray['wcblu_ip_msg'] ) ? __( 'Your IP address has been blacklisted.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) : $getpluginoptionarray['wcblu_ip_msg'] );
@@ -1297,21 +1235,8 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
         $getregistertype = ( !empty( $getpluginoptionarray['wcblu_register_type'] ) ? $getpluginoptionarray['wcblu_register_type'] : '' );
         if ( isset( $getregistertype ) && !empty( $getregistertype ) && '1' === $getregistertype ) {
             $flagForEnterUserToBannedList = 0;
-            //Test if it is a shared client
-            $http_client_ip = filter_input( INPUT_SERVER, 'HTTP_CLIENT_IP', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_x_forwarded_for = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $remote_addr = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-            $http_client_ip = filter_var( $http_client_ip, FILTER_VALIDATE_IP );
-            $http_x_forwarded_for = filter_var( $http_x_forwarded_for, FILTER_VALIDATE_IP );
-            $remote_addr = filter_var( $remote_addr, FILTER_VALIDATE_IP );
-            if ( !empty( $http_client_ip ) ) {
-                $ip = $http_client_ip;
-                //Is it a proxy address
-            } elseif ( !empty( $http_x_forwarded_for ) ) {
-                $ip = $http_x_forwarded_for;
-            } else {
-                $ip = $remote_addr;
-            }
+            // Validate IP using REMOTE_ADDR (or configured trusted proxy headers).
+            $ip = $this->get_client_ip();
             $errorIp = $this->verify_ip_register( $ip );
             if ( $errorIp ) {
                 $validation_error_msg = ( empty( $getpluginoptionarray['wcblu_ip_msg'] ) ? __( 'Your IP address has been blacklisted.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) : $getpluginoptionarray['wcblu_ip_msg'] );
@@ -1394,6 +1319,9 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
      * function to return verify ip for registration.
      */
     private function verify_ip_register( $ip ) {
+        if ( empty( $ip ) ) {
+            return '';
+        }
         if ( function_exists( 'wcbfc_is_ip_blacklist_enabled' ) && !wcbfc_is_ip_blacklist_enabled() ) {
             return '';
         }
@@ -1448,40 +1376,23 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
         return $status;
     }
 
+    /**
+     * Get client IP address from REMOTE_ADDR (or a configured trusted proxy).
+     *
+     * @return string
+     */
     public function get_client_ip() {
-        $ipaddress = '';
-        $HTTP_CLIENT_IP = filter_input( INPUT_SERVER, 'HTTP_CLIENT_IP', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-        $HTTP_X_FORWARDED_FOR = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-        $HTTP_X_FORWARDED = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-        $HTTP_FORWARDED_FOR = filter_input( INPUT_SERVER, 'HTTP_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-        $HTTP_FORWARDED = filter_input( INPUT_SERVER, 'HTTP_FORWARDED', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-        $REMOTE_ADDR = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-        if ( isset( $HTTP_CLIENT_IP ) ) {
-            $ipaddress = $HTTP_CLIENT_IP;
-        } else {
-            if ( isset( $HTTP_X_FORWARDED_FOR ) ) {
-                $ipaddress = $HTTP_X_FORWARDED_FOR;
-            } else {
-                if ( isset( $HTTP_X_FORWARDED ) ) {
-                    $ipaddress = $HTTP_X_FORWARDED;
-                } else {
-                    if ( isset( $HTTP_FORWARDED_FOR ) ) {
-                        $ipaddress = $HTTP_FORWARDED_FOR;
-                    } else {
-                        if ( isset( $HTTP_FORWARDED ) ) {
-                            $ipaddress = $HTTP_FORWARDED;
-                        } else {
-                            if ( isset( $REMOTE_ADDR ) ) {
-                                $ipaddress = $REMOTE_ADDR;
-                            } else {
-                                $ipaddress = 'UNKNOWN';
-                            }
-                        }
-                    }
-                }
+        $remote_addr = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP );
+        $client_ip = ( is_string( $remote_addr ) ? $remote_addr : '' );
+        $trusted_proxies = apply_filters( 'wcblu_trusted_proxies', array() );
+        if ( '' !== $client_ip && is_array( $trusted_proxies ) && in_array( $client_ip, $trusted_proxies, true ) ) {
+            $forwarded = filter_input( INPUT_SERVER, 'HTTP_X_FORWARDED_FOR', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
+            $first_ip = ( is_string( $forwarded ) ? filter_var( trim( explode( ',', $forwarded )[0] ), FILTER_VALIDATE_IP ) : false );
+            if ( false !== $first_ip ) {
+                $client_ip = $first_ip;
             }
         }
-        return $ipaddress;
+        return $client_ip;
     }
 
     /**
@@ -1696,46 +1607,42 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
         $getplugingeneralopt = get_option( 'wcblu_general_option' );
         $getplugingeneraloptarray = json_decode( $getplugingeneralopt, true );
         $wcblu_v2_secret_keys_value = ( !empty( $getplugingeneraloptarray['wcblu_v2_secret_keys_value'] ) ? $getplugingeneraloptarray['wcblu_v2_secret_keys_value'] : '' );
-        if ( isset( $_POST['woocommerce-process-checkout-nonce'] ) && !empty( $_POST['woocommerce-process-checkout-nonce'] ) ) {
-            $nonce_value = '';
-            if ( isset( $_REQUEST['woocommerce-process-checkout-nonce'] ) || isset( $_REQUEST['_wpnonce'] ) ) {
-                if ( isset( $_REQUEST['woocommerce-process-checkout-nonce'] ) && !empty( $_REQUEST['woocommerce-process-checkout-nonce'] ) ) {
-                    $nonce_value = sanitize_text_field( wp_unslash( $_REQUEST['woocommerce-process-checkout-nonce'] ) );
+        // Resolve checkout nonce the same way WooCommerce does (supports both field names).
+        $nonce_value = '';
+        if ( !empty( $_REQUEST['woocommerce-process-checkout-nonce'] ) ) {
+            $nonce_value = sanitize_text_field( wp_unslash( $_REQUEST['woocommerce-process-checkout-nonce'] ) );
+        } elseif ( !empty( $_REQUEST['_wpnonce'] ) ) {
+            $nonce_value = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) );
+        }
+        if ( '' === $nonce_value || !wp_verify_nonce( $nonce_value, 'woocommerce-process_checkout' ) ) {
+            $validation_errors->add( 'g-recaptcha_error', __( 'Could not verify request.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
+            return $validation_errors;
+        }
+        if ( 'yes' === get_transient( $nonce_value ) ) {
+            return $validation_errors;
+        }
+        if ( !empty( $_POST['g-recaptcha-response'] ) ) {
+            $response = sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ) );
+            $verify_response = wp_remote_post( 'https://www.google.com/recaptcha/api/siteverify', array(
+                'timeout' => 10,
+                'body'    => array(
+                    'secret'   => $wcblu_v2_secret_keys_value,
+                    'response' => $response,
+                    'remoteip' => $this->get_client_ip(),
+                ),
+            ) );
+            if ( !is_wp_error( $verify_response ) && isset( $verify_response['body'] ) ) {
+                $response_data = json_decode( $verify_response['body'] );
+                if ( empty( $response_data ) || empty( $response_data->success ) ) {
+                    $validation_errors->add( 'g-recaptcha_error', __( 'Invalid recaptcha.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
                 } else {
-                    if ( isset( $_REQUEST['_wpnonce'] ) && !empty( $_REQUEST['_wpnonce'] ) ) {
-                        $nonce_value = sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) );
-                    }
-                }
-            }
-            if ( wp_verify_nonce( $nonce_value, 'woocommerce-process_checkout' ) ) {
-                if ( 'yes' === get_transient( $nonce_value ) ) {
-                    return $validation_errors;
-                }
-                if ( isset( $_POST['g-recaptcha-response'] ) && !empty( $_POST['g-recaptcha-response'] ) ) {
-                    // Google reCAPTCHA API secret key
-                    $response = sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ) );
-                    // Verify the reCAPTCHA response
-                    $verifyResponse = wp_remote_get( 'https://www.google.com/recaptcha/api/siteverify?secret=' . $wcblu_v2_secret_keys_value . '&response=' . $response );
-                    if ( !is_wp_error( $verifyResponse ) && isset( $verifyResponse['body'] ) ) {
-                        // Decode json data
-                        $responseData = json_decode( $verifyResponse['body'] );
-                        // If reCAPTCHA response is valid
-                        if ( !$responseData->success ) {
-                            $validation_errors->add( 'g-recaptcha_error', __( 'Invalid recaptcha.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
-                        } else {
-                            if ( 0 !== 3 ) {
-                                set_transient( $nonce_value, 'yes', 3 * 60 );
-                            }
-                        }
-                    } else {
-                        $validation_errors->add( 'g-recaptcha_error', __( 'Could not get response from recaptcha server.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
-                    }
-                } else {
-                    $validation_errors->add( 'g-recaptcha_error', __( 'Recaptcha is a required field.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
+                    set_transient( $nonce_value, 'yes', 3 * MINUTE_IN_SECONDS );
                 }
             } else {
-                $validation_errors->add( 'g-recaptcha_error', __( 'Could not verify request.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
+                $validation_errors->add( 'g-recaptcha_error', __( 'Could not get response from recaptcha server.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
             }
+        } else {
+            $validation_errors->add( 'g-recaptcha_error', __( 'Recaptcha is a required field.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ) );
         }
         return $validation_errors;
     }
@@ -1827,29 +1734,16 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
     /**
      * Validate reCAPTCHA v3 token for WooCommerce Checkout Blocks / Store API.
      *
-     * Uses the official WooCommerce Checkout Block protection pattern:
-     * read extension token from the checkout POST body and verify with Google
-     * before order processing continues.
+     * Runs on `woocommerce_store_api_checkout_update_order_from_request` so every
+     * checkout POST is validated regardless of URL casing or `/batch` wrapping.
      *
-     * @param mixed $result Existing authentication result.
-     * @return mixed|WP_Error
+     * @param WC_Order        $order   Order object.
+     * @param WP_REST_Request $request Store API request object.
+     * @throws \Automattic\WooCommerce\StoreApi\Exceptions\RouteException|\Exception When reCAPTCHA fails.
      */
-    public function wcbfc_validate_v3_recaptcha_blocks( $result ) {
-        if ( !empty( $result ) ) {
-            return $result;
-        }
-        if ( empty( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) ) {
-            return $result;
-        }
-        $route = '';
-        if ( isset( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
-            $route = (string) $GLOBALS['wp']->query_vars['rest_route'];
-        } elseif ( isset( $_SERVER['REQUEST_URI'] ) ) {
-            $route = (string) wp_unslash( $_SERVER['REQUEST_URI'] );
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-        }
-        if ( !preg_match( '#/wc/store(?:/v\\d+)?/checkout#', $route ) ) {
-            return $result;
+    public function wcbfc_validate_v3_recaptcha_blocks( $order, $request ) {
+        if ( !$request instanceof WP_REST_Request || 'POST' !== strtoupper( (string) $request->get_method() ) ) {
+            return;
         }
         $getplugingeneralopt = get_option( 'wcblu_general_option' );
         $getplugingeneraloptarray = json_decode( $getplugingeneralopt, true );
@@ -1857,66 +1751,47 @@ class Woocommerce_Blocker_Prevent_Fake_Orders_And_Blacklist_Fraud_Customers_Publ
         $wcbfc_recaptcha_version = ( !empty( $getplugingeneraloptarray['wcbfc_recaptcha_version'] ) ? $getplugingeneraloptarray['wcbfc_recaptcha_version'] : '' );
         $secret = ( !empty( $getplugingeneraloptarray['wcblu_v3_secret_keys_value'] ) ? $getplugingeneraloptarray['wcblu_v3_secret_keys_value'] : '' );
         if ( '1' !== $wcbfc_recaptcha_status || 'wcblu_v3_keys' !== $wcbfc_recaptcha_version || '' === $secret ) {
-            return $result;
+            return;
         }
-        $request_body = json_decode( WP_REST_Server::get_raw_data(), true );
-        if ( !is_array( $request_body ) ) {
-            return new WP_Error('wcblu_recaptcha_failed', __( 'Invalid recaptcha.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ), array(
-                'status' => 403,
-            ));
-        }
-        if ( isset( $request_body['payment_method'] ) ) {
-            $chosen_payment_method = sanitize_text_field( $request_body['payment_method'] );
-            /**
-             * Payment methods that should skip Blocks reCAPTCHA v3 checks (e.g. express/hosted).
-             *
-             * @since 2.3.5
-             *
-             * @param array  $methods Payment method IDs.
-             * @param string $chosen  Chosen payment method.
-             */
+        $chosen_payment_method = $request->get_param( 'payment_method' );
+        if ( is_string( $chosen_payment_method ) && '' !== $chosen_payment_method ) {
+            $chosen_payment_method = sanitize_text_field( $chosen_payment_method );
             $skip_methods = apply_filters( 'wcblu_recaptcha_v3_payment_methods_to_skip', array(), $chosen_payment_method );
             if ( is_array( $skip_methods ) && in_array( $chosen_payment_method, $skip_methods, true ) ) {
-                return $result;
+                return;
             }
         }
-        $token = '';
-        if ( isset( $request_body['extensions']['wcblu-recaptcha-v3']['token'] ) ) {
-            $token = sanitize_text_field( $request_body['extensions']['wcblu-recaptcha-v3']['token'] );
-        }
+        $extensions = $request->get_param( 'extensions' );
+        $token = ( is_array( $extensions ) && isset( $extensions['wcblu-recaptcha-v3']['token'] ) && is_string( $extensions['wcblu-recaptcha-v3']['token'] ) ? sanitize_text_field( $extensions['wcblu-recaptcha-v3']['token'] ) : '' );
+        $error_message = '';
         if ( '' === $token ) {
-            return new WP_Error('wcblu_recaptcha_failed', __( 'Recaptcha not responding, please refresh page.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ), array(
-                'status' => 403,
-            ));
+            $error_message = __( 'Recaptcha not responding, please refresh page.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' );
+        } else {
+            $verify_response = wp_remote_post( 'https://www.google.com/recaptcha/api/siteverify', array(
+                'timeout' => 10,
+                'body'    => array(
+                    'secret'   => $secret,
+                    'response' => $token,
+                    'remoteip' => $this->get_client_ip(),
+                ),
+            ) );
+            if ( is_wp_error( $verify_response ) ) {
+                $error_message = __( 'Could not get response from recaptcha server, please refresh page.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' );
+            } else {
+                $response_data = json_decode( wp_remote_retrieve_body( $verify_response ), true );
+                if ( !is_array( $response_data ) || empty( $response_data['success'] ) ) {
+                    $error_message = __( 'Invalid recaptcha.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' );
+                } elseif ( (( isset( $response_data['score'] ) ? (float) $response_data['score'] : 0 )) <= 0.5 ) {
+                    $error_message = __( 'You are not a human, please refresh page.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' );
+                }
+            }
         }
-        $remote_ip = filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP );
-        $remote_ip = ( false !== $remote_ip ? sanitize_text_field( $remote_ip ) : '' );
-        $verify_response = wp_remote_post( 'https://www.google.com/recaptcha/api/siteverify', array(
-            'timeout' => 10,
-            'body'    => array(
-                'secret'   => $secret,
-                'response' => $token,
-                'remoteip' => $remote_ip,
-            ),
-        ) );
-        if ( is_wp_error( $verify_response ) ) {
-            return new WP_Error('wcblu_recaptcha_failed', __( 'Could not get response from recaptcha server, please refresh page.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ), array(
-                'status' => 403,
-            ));
+        if ( '' !== $error_message ) {
+            if ( class_exists( '\\Automattic\\WooCommerce\\StoreApi\\Exceptions\\RouteException' ) ) {
+                throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('wcblu_recaptcha_failed', esc_html( $error_message ), 403);
+            }
+            throw new Exception(esc_html( $error_message ));
         }
-        $response_data = json_decode( wp_remote_retrieve_body( $verify_response ), true );
-        if ( !is_array( $response_data ) || empty( $response_data['success'] ) ) {
-            return new WP_Error('wcblu_recaptcha_failed', __( 'Invalid recaptcha.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ), array(
-                'status' => 403,
-            ));
-        }
-        $score = ( isset( $response_data['score'] ) ? (float) $response_data['score'] : 0 );
-        if ( $score <= 0.5 ) {
-            return new WP_Error('wcblu_recaptcha_failed', __( 'You are not a human, please refresh page.', 'woo-blocker-lite-prevent-fake-orders-and-blacklist-fraud-customers' ), array(
-                'status' => 403,
-            ));
-        }
-        return $result;
     }
 
     /**
